@@ -1,9 +1,32 @@
+import {
+  Navigate,
+  Route,
+  Routes,
+} from "react-router";
+import DashboardPage from "./pages/DashboardPage";
+import ProductsPage from "./pages/ProductsPage";
+import NotFoundPage from "./pages/NotFoundPage";
+
 function App() {
   return (
-    <main>
-      <h1>StockFlow</h1>
-      <p>Inventory and sales management system</p>
-    </main>
+ <Routes>
+  <Route
+   path="/"
+   element={<Navigate to="/dashboard" replace/>}
+   />
+   <Route
+    path="/dashboard"
+    element={<DashboardPage/>}
+    />
+    <Route
+     path="/products"
+     element={<ProductsPage/>}
+     />
+     <Route
+      path="*"
+      element={<NotFoundPage/>}
+      />
+ </Routes>
   );
 }
 
