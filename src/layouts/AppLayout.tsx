@@ -8,12 +8,25 @@ export default function AppLayout(){
         <div>
             <header>
                 <nav>
-                    <NavLink to="/dashboard">
-                     Dashboard
-                    </NavLink>
-                    <NavLink to="/products">
-                    Products
-                    </NavLink>
+                <NavLink to="/dashboard">
+                Dashboard
+                </NavLink>
+
+                <NavLink to="/products">
+                Products
+                </NavLink>
+
+                <NavLink to="/stock">
+                Stock
+                </NavLink>
+
+                <NavLink to="/sales/new">
+                New sale
+                </NavLink>
+
+                <NavLink to="/sales">
+                Sales history
+                </NavLink>  
                 </nav>
             </header>
             <main>
