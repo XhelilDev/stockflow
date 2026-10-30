@@ -6,6 +6,7 @@ import {
 import DashboardPage from "./pages/DashboardPage";
 import ProductsPage from "./pages/ProductsPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import AppLayout from "./layouts/AppLayout";
 
 function App() {
   return (
@@ -14,14 +15,16 @@ function App() {
    path="/"
    element={<Navigate to="/dashboard" replace/>}
    />
+   <Route element={<AppLayout/>}>
    <Route
-    path="/dashboard"
+    path="dashboard"
     element={<DashboardPage/>}
     />
     <Route
-     path="/products"
+     path="products"
      element={<ProductsPage/>}
      />
+     </Route>
      <Route
       path="*"
       element={<NotFoundPage/>}
