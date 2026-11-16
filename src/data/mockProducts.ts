@@ -7,7 +7,7 @@ export const mockProducts: Product[] = [
     sku: "WM-001",
     category: "accessories",
     price: 24.99,
-    stock: 18,
+    stock: 4,
     minimumStock: 5,
   },
   {

@@ -13,3 +13,4 @@ export type Product={
     stock:number;
     minimumStock:number;
 }
+
