@@ -1,18 +1,34 @@
 import StatCard from "../components/dashboard/StatCard";
-import { mockProducts } from "../data/mockProducts";
-import { mockSales } from "../data/mockSales";
 import { Link } from "react-router";
+import type { Product } from "../types/product";
+import type { Sale } from "../types/sale";
 
-const totalProducts=mockProducts.length;
+type DashboardPageProps={
+  products:Product[];
+  sales:Sale[];
+}
+type DashboardStat = {
+  id: string;
+  title: string;
+  value: string | number;
+};
 
-const lowStockProducts=mockProducts.filter((product)=>
+export default function DashboardPage({
+  products,
+  sales,
+}:DashboardPageProps){
+  const totalProducts=products.length;
+
+
+
+const lowStockProducts=products.filter((product)=>
   product.stock<=product.minimumStock 
 );
 
 const today = new Date().toDateString();
 
 
-const todaysSales = mockSales.filter(
+const todaysSales = sales.filter(
   (sale) => new Date(sale.createdAt).toDateString() === today
 );
 
@@ -21,22 +37,13 @@ const todaysRevenue=todaysSales.reduce(
   0
 );
 
-const recentSales=[...mockSales]
+const recentSales=[...sales]
 .sort(
   (salesA,salesB)=>
   new Date(salesB.createdAt).getTime()-
   new Date(salesA.createdAt).getTime()
 )
-.slice(0-2);
-
-console.log(recentSales)
-
-type DashboardStat = {
-  id: string;
-  title: string;
-  value: string | number;
-};
-
+.slice(0,2);
 
 const dashboardStats: DashboardStat[] = [
   {
@@ -60,8 +67,6 @@ const dashboardStats: DashboardStat[] = [
     value: `${todaysRevenue.toFixed(2)} €`,
   },
 ];
-
-export default function DashboardPage(){
     return (
         <section>
             <div>
@@ -133,7 +138,7 @@ export default function DashboardPage(){
                 </div>
               </section>
               <section className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ">
-                <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-ccenter sm:justify-between">
+                <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                   <h2 className="text-lg font-semibold text-slate-900">
                     Recent Sales

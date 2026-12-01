@@ -14,3 +14,7 @@ export type Product={
     minimumStock:number;
 }
 
+export type NewProduct =
+  Omit<Product, "id">;
+
+export type ProductUpdates=Partial<NewProduct>;

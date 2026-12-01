@@ -1,5 +1,6 @@
 import { useState,type ChangeEvent,type SubmitEvent} from "react";
-import type { Product,ProductCategory} from "../types/product";
+import type {ProductCategory,NewProduct,Product,ProductUpdates} from "../types/product";
+import { Link,useNavigate,useParams } from "react-router";
 
 type ProductFormData = {
   name: string;
@@ -18,7 +19,6 @@ type ProductFormErrors = {
   minimumStock?: string;
 };
 
-type NewProduct=Omit<Product,"id">;
 
 const initialFormData:ProductFormData={
   name:"",
@@ -29,8 +29,55 @@ const initialFormData:ProductFormData={
   minimumStock:""
 }
 
-export default function ProductFormPage() {
-  const [formData,setFormData]=useState<ProductFormData>(initialFormData);
+function createFormDataFromProduct(
+  product: Product
+): ProductFormData {
+  return {
+    name: product.name,
+    sku: product.sku,
+    category: product.category,
+    price: String(product.price),
+    stock: String(product.stock),
+    minimumStock: String(
+      product.minimumStock
+    ),
+  };
+}
+
+type ProductFormPageProps = {
+  products: Product[];
+
+  onAddProduct: (
+    newProduct: NewProduct
+  ) => void;
+
+  onUpdateProduct: (
+    productId: string,
+    updates: ProductUpdates
+  ) => void;
+};
+
+export default function ProductFormPage({
+  products,
+  onAddProduct,
+  onUpdateProduct,
+}: ProductFormPageProps) {
+   const navigate=useNavigate();
+   const {productId}=useParams<{
+    productId:string;
+  }>();
+  const isEditMode=Boolean(productId);
+  const productToEdit=products.find((product)=>product.id===productId); 
+  const [formData, setFormData] =
+  useState<ProductFormData>(() => {
+    if (productToEdit) {
+      return createFormDataFromProduct(
+        productToEdit
+      );
+    }
+
+    return initialFormData;
+  });
   const [errors,setErrors]=useState<ProductFormErrors>({});
 
 
@@ -87,13 +134,11 @@ function handleChange(
       newErrors.stock=
       "Stock is required.";
     }else if (Number(formData.stock)<0){
-      newErrors.stock=
-      "Stock cannot be negative.";
+      newErrors.stock="Stock cannot be negative.";
     }else if(
       !Number.isInteger(Number(formData.stock))
     ){
-      newErrors.stock=
-      "Stock must be a whole number.";
+      newErrors.stock="Stock must be a whole number.";
     }
 
     if(formData.minimumStock===""){
@@ -136,7 +181,18 @@ function handleChange(
       stock:Number(formData.stock),
       minimumStock:Number(formData.minimumStock)
     };
-    console.log(newProduct);
+
+    if(isEditMode&&productId){
+      onUpdateProduct(
+        productId,
+        newProduct
+      );
+    }else{
+        onAddProduct(newProduct)
+      }
+    
+    
+    navigate("/products");
   }
 
  function getInputClasses(
@@ -168,14 +224,62 @@ function handleChange(
   ].join(" ");
 }
 
+      if (
+        isEditMode &&
+        !productToEdit
+      ) {
+        return (
+          <section>
+            <div
+              className="rounded-xl border
+                border-red-200 bg-red-50
+                px-6 py-8"
+            >
+              <h1
+                className="text-xl font-semibold
+                  text-red-800"
+              >
+                Product not found
+              </h1>
+
+              <p
+                className="mt-2 text-sm
+                  text-red-700"
+              >
+                The product you are trying to
+                edit does not exist or may have
+                been deleted.
+              </p>
+
+              <Link
+                to="/products"
+                className="mt-5 inline-flex
+                  rounded-lg bg-slate-900
+                  px-4 py-2 text-sm
+                  font-medium text-white
+                  hover:bg-slate-800"
+              >
+                Back to products
+              </Link>
+            </div>
+          </section>
+        );
+      }
+
   return (
       <div className="space-y-6">
         <div>
          <h1 className="text-2xl font-bold text-slate-900">
-          Add Product
+          {isEditMode
+          ?"Edit product"
+          :"Add product"
+          }
          </h1>
          <p className="mt-1 text-sm text-slate-500">
-          Add a new product to your inventory.
+          {isEditMode
+          ?"Update the product information."
+          :"Add a new product to the inventory."
+          }
          </p>
         </div>
         <form
@@ -206,7 +310,7 @@ function handleChange(
               )}
             </div>
              <div>
-              <label htmlFor="name" className="mb-2 block text-sm font-medium text-slate-700">
+              <label htmlFor="sku" className="mb-2 block text-sm font-medium text-slate-700">
                 SKU
               </label>
               <input
@@ -218,6 +322,7 @@ function handleChange(
                aria-describedby={
                 errors.sku?"sku-error":undefined
               }
+              aria-invalid={Boolean(errors.sku)}
               className={getInputClasses(
               Boolean(errors.sku)
               )}
@@ -273,6 +378,7 @@ function handleChange(
               aria-describedby={
                 errors.price?"price-error":undefined
               }
+              aria-invalid={Boolean(errors.price)}
               className={getInputClasses(
               Boolean(errors.price)
               )}
@@ -297,6 +403,7 @@ function handleChange(
                step="1"
                value={formData.stock}
                onChange={handleChange}
+               aria-invalid={Boolean(errors.stock)}
                 aria-describedby={
                 errors.stock?"stock-error":undefined
               }
@@ -332,6 +439,7 @@ function handleChange(
                 step="1"
                 value={formData.minimumStock}
                 onChange={handleChange}
+                aria-invalid={Boolean(errors.minimumStock)}
                  aria-describedby={
                 errors.minimumStock?"minimum-stock-error":undefined
               }
@@ -356,7 +464,11 @@ function handleChange(
                   className="rounded-lg w-full bg-blue-600 px-4 py-2 text-sm font-semibold text-white
                     transition hover:bg-blue-700 sm:w-auto"
                 >
-                  Add product
+                  {
+                    isEditMode?
+                    "Save changes":
+                    "Add Product"
+                  }
                 </button>
                 </div>
         </form>

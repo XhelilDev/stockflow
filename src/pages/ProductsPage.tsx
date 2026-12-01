@@ -1,26 +1,42 @@
 import { Link } from "react-router";
-import { mockProducts } from "../data/mockProducts";
+// import { mockProducts } from "../data/mockProducts";
 import { useState } from "react";
 import type { ProductCategory } from "../types/product";
+import type { Product } from "../types/product";
 
 type CategoryFilter=
 |"all"
 | ProductCategory;
+
+type ProductsPageProps={
+    products:Product[];
+    onDeleteProduct:(
+        productId:string
+    )=>void;
+};
+
+
 
 type StockFilter=
 | "all"
 | "in-stock"
 | "low-stock"
 
- function ProductsPage(){
+
+
+
+function ProductsPage({
+  products,
+  onDeleteProduct,
+}: ProductsPageProps) {
     const [searchTerm,setSearchTerm]=useState("");
     const [selectedCategory,setSelectedCategory]=useState<CategoryFilter>("all");
     const [selectedStock,setSelectedStock] = useState<StockFilter>("all");
-    const totalProducts=mockProducts.length;
+    const totalProducts=products.length;
 
     const normalizedSearchTerm=searchTerm.trim().toLowerCase();
 
-    const filteredProducts=mockProducts.filter((product)=>{
+    const filteredProducts=products.filter((product)=>{
         const matchesSearch=product.name
         .toLowerCase()
         .includes(normalizedSearchTerm)||
@@ -57,6 +73,25 @@ type StockFilter=
         searchTerm.trim() !== "" ||
         selectedCategory !== "all" ||
         selectedStock !== "all";
+        function handleDelete(
+        productId: string,
+        productName: string
+        ) {
+     
+        const shouldDelete = window.confirm(
+            `Are you sure you want to delete "${productName}"?`
+        );
+            console.log(
+            "shouldDelete:",
+            shouldDelete
+        );
+
+        if (!shouldDelete) {
+            return;
+        }
+
+        onDeleteProduct(productId);
+        }
 
     return(
         <section>
@@ -95,7 +130,7 @@ type StockFilter=
                     setSearchTerm(event.target.value)
                 }
                 placeholder="Search by name or SKU..."
-                className="w-full rounded-lg
+                className="rounded-lg
                     border border-slate-300
                     px-3 py-2 text-sm
                     text-slate-900 outline-none
@@ -210,7 +245,7 @@ type StockFilter=
                     </span>{" "}
                     of{" "}
                     <span className="font-semibold text-slate-900">
-                    {mockProducts.length}
+                    {products.length}
                     </span>{" "}
                     products
                 </p>
@@ -249,7 +284,7 @@ type StockFilter=
                             text-center text-sm
                             text-slate-500"
                         >
-                        {mockProducts.length === 0
+                        {products.length === 0
                             ? "No products in inventory."
                             : `No products found for
                             "${searchTerm.trim()}".`}
@@ -285,13 +320,21 @@ type StockFilter=
                            {product.minimumStock}
                            </p>
                         </td>
-                         <td>
+                         <td className="px-5 py-4">
+                            <div className="flex items-center gap-3">
                             <Link
                             to={`/products/${product.id}/edit`}
                             className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
                             >
                             Edit
                             </Link>
+
+                            <button type="button" onClick={()=>handleDelete(product.id,product.name)}
+                            className="text-sm font-medium text-red-600 hover:text-red-700 hover:underline"
+                            >
+                                Delete
+                            </button>
+                        </div>
                         </td>
                     </tr>
                         )}

@@ -3,6 +3,7 @@ import {
   Route,
   Routes,
 } from "react-router";
+import { useState } from "react";
 import DashboardPage from "./pages/DashboardPage";
 import ProductsPage from "./pages/ProductsPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -13,8 +14,95 @@ import ProductFormPage from "./pages/ProductFormPage";
 import SaleDetailsPage from "./pages/SaleDetailsPage";
 import SalesPage from "./pages/SalesPage";
 import StockPage from "./pages/StockPage";
+import { mockProducts } from "./data/mockProducts";
+import type { Product,NewProduct,ProductUpdates } from "./types/product";
+import { mockSales } from "./data/mockSales";
+import type {NewSale, Sale } from "./types/sale";
+
 
 function App() {
+
+  const [products,setProducts]=useState<Product[]>(mockProducts);
+  const [sales,setSales]=useState<Sale[]>(mockSales);
+  
+  
+  function addProduct(
+    newProduct:NewProduct
+  ){
+    const productWithId:Product={
+      id:crypto.randomUUID(),
+      ...newProduct
+    }
+    setProducts((previousProducts)=>[
+      ...previousProducts,
+      productWithId,
+    ]);
+  }
+
+  function updateProduct(
+    productId:string,
+    updates:ProductUpdates
+  ){
+    setProducts((previousProducts)=>
+     previousProducts.map((product)=>
+       product.id===productId
+         ?{
+            ...product,
+            ...updates,
+         }
+         :product
+    )
+    );
+  }
+
+  function deleteProduct(
+    productId:string
+  ){
+    setProducts((previousProducts)=>
+    previousProducts.filter(
+      (product)=>product.id!==productId
+    )
+  );
+  }
+
+ function completeSale(
+  newSale: NewSale
+) {
+  const completedSale: Sale = {
+    id: crypto.randomUUID(),
+    invoiceNumber:
+      `INV-${Date.now()}`,
+    items: newSale.items,
+    totalAmount:
+      newSale.totalAmount,
+    createdAt:
+      new Date().toISOString(),
+  };
+
+  setSales((previousSales) => [
+    completedSale,
+    ...previousSales,
+  ]);
+
+  setProducts((previousProducts) =>previousProducts.map((product) => {
+          const soldItem =newSale.items.find((item) =>item.productId===product.id);
+
+          if (!soldItem) {
+            return product;
+          }
+
+          return {
+            ...product,
+            stock:
+              product.stock -
+              soldItem.quantity,
+          };
+        }
+      )
+  );
+}
+
+
   return (
     <Routes>
       <Route
@@ -35,22 +123,36 @@ function App() {
       <Route element={<AppLayout />}>
         <Route
           path="dashboard"
-          element={<DashboardPage />}
+          element={<DashboardPage products={products} sales={sales} />}
         />
 
         <Route
           path="products"
-          element={<ProductsPage />}
+          element={<ProductsPage 
+            products={products}
+             onDeleteProduct={deleteProduct} 
+            />
+          }
         />
 
         <Route
           path="products/new"
-          element={<ProductFormPage />}
+          element={
+          <ProductFormPage 
+            products={products} 
+            onAddProduct={addProduct} onUpdateProduct={updateProduct} 
+          />
+        }
         />
 
         <Route
           path="products/:productId/edit"
-          element={<ProductFormPage />}
+          element={<ProductFormPage
+            products={products}
+            onAddProduct={addProduct}
+            onUpdateProduct={updateProduct} 
+            />
+          }
         />
 
         <Route
@@ -60,17 +162,17 @@ function App() {
 
         <Route
           path="sales/new"
-          element={<NewSalePage />}
+          element={<NewSalePage products={products} onCompleteSale={completeSale} />}
         />
 
         <Route
           path="sales"
-          element={<SalesPage />}
+          element={<SalesPage sales={sales} />}
         />
 
         <Route
           path="sales/:saleId"
-          element={<SaleDetailsPage />}
+          element={<SaleDetailsPage sales={sales} />}
         />
       </Route>
 
