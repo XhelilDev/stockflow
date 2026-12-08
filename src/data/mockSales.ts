@@ -21,6 +21,7 @@ export const mockSales: Sale[] = [
     items: [],
     totalAmount: 129.99,
     createdAt: new Date().toISOString(),
+    status:"completed"
   },
   {
     id: "2",
@@ -28,6 +29,7 @@ export const mockSales: Sale[] = [
     items: [],
     totalAmount: 74.5,
     createdAt: yesterday.toISOString(),
+    status:"completed"
   },
   {
     id: "3",
@@ -35,6 +37,7 @@ export const mockSales: Sale[] = [
     items: [],
     totalAmount: 249.99,
     createdAt: new Date().toISOString(),
+    status:"completed"
   },
   {
     id: "4",
@@ -42,6 +45,7 @@ export const mockSales: Sale[] = [
     items: [],
     totalAmount: 89.99,
     createdAt: yesterday.toISOString(),
+    status:"completed"
   },
   {
   id: "5",
@@ -49,6 +53,7 @@ export const mockSales: Sale[] = [
   items: [],
   totalAmount: 85.5,
   createdAt: lastMonthDate.toISOString(),
+  status:"cancelled"
 },
 ];
 

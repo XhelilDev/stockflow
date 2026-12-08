@@ -77,6 +77,7 @@ function App() {
       newSale.totalAmount,
     createdAt:
       new Date().toISOString(),
+    status:"completed",
   };
 
   setSales((previousSales) => [
@@ -100,6 +101,40 @@ function App() {
         }
       )
   );
+}
+
+function cancelSale(
+  saleId:string,
+){
+
+    const selectedSale=sales.find((sale)=>sale.id===saleId);
+    console.log(selectedSale);
+
+    if(!selectedSale||selectedSale.status==="cancelled"){
+      return;
+    }
+
+    setProducts((previousProduct)=>previousProduct.map((product)=>{
+
+      const soldItem=selectedSale.items.find((item)=>item.productId===product.id);
+       if (!soldItem) {
+            return product;
+          }
+
+          return {
+            ...product,
+            stock:
+              product.stock +
+              soldItem.quantity,
+          };
+    }
+         
+   ))
+
+    setSales((previousSales)=>previousSales.map((sale)=>
+      sale.id===saleId?{...sale,status:"cancelled"}:sale
+    ))
+
 }
 
 
@@ -172,7 +207,7 @@ function App() {
 
         <Route
           path="sales/:saleId"
-          element={<SaleDetailsPage sales={sales} />}
+          element={<SaleDetailsPage sales={sales} onCancelSale={cancelSale} />}
         />
       </Route>
 

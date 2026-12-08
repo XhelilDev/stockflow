@@ -44,7 +44,11 @@ export default function SalesPage({
   )
   const filteredSalesCount=filteredSales.length;
   const filteredRevenue=filteredSales.reduce((total,item)=>{
-    return total+item.totalAmount},
+    if(item.status==="completed"){
+      return total+item.totalAmount
+    }
+    return total;
+    },
     0);
 
   return (
@@ -106,6 +110,7 @@ export default function SalesPage({
           <th className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-left">Invoice Date</th>
           <th className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-right">Total Amount</th>
           <th className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-right">Number of Items</th>
+          <th className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-right">Status</th>
           </tr>
         </thead> 
         <tbody className="divide-y divide-slate-200">
@@ -113,11 +118,11 @@ export default function SalesPage({
          sales.length===0?
          (
           <tr>
-            <td colSpan={4} className="px-4 py-6 text-center text-slate-500">There are no sales to show.
+            <td colSpan={5} className="px-4 py-6 text-center text-slate-500">There are no sales to show.
           </td>
           </tr>
          ):filteredSales.length===0
-         ?(<tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">No invoices match your search.</td></tr>)
+         ?(<tr><td colSpan={5} className="px-4 py-6 text-center text-slate-500">No invoices match your search.</td></tr>)
          :(
         filteredSales.map((sale)=>(
         <tr key={sale.id} className="hover:bg-slate-50 transition-colors">
@@ -135,6 +140,21 @@ export default function SalesPage({
                         })}</td>
         <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">{sale.totalAmount.toFixed(2)} €</td>
         <td className="px-4 py-3 text-right">{sale.items.length}</td>
+   <td className="px-4 py-3 text-right">
+      <span
+        className={`inline-flex rounded-full
+          px-2.5 py-1 text-xs font-medium
+          ${
+            sale.status === "completed"
+              ? "bg-green-100 text-green-700"
+              : "bg-red-100 text-red-700"
+          }`}
+        >
+            {sale.status === "completed"
+              ? "Completed"
+              : "Cancelled"}
+          </span>
+        </td>
         </tr>
           ))
           )

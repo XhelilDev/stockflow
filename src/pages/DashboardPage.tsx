@@ -29,7 +29,7 @@ const today = new Date().toDateString();
 
 
 const todaysSales = sales.filter(
-  (sale) => new Date(sale.createdAt).toDateString() === today
+  (sale) => new Date(sale.createdAt).toDateString() === today&&sale.status==="completed"
 );
 
 const todaysRevenue=todaysSales.reduce(
@@ -165,14 +165,29 @@ const dashboardStats: DashboardStat[] = [
                     key={sale.id}
                     className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-slate-50"
                     >
-                      <div className="min-w-0">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                        className={`inline-flex items-center rounded-full
+                          px-2 py-1 text-xs font-medium
+                          ${
+                            sale.status === "completed"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                        {sale.status === "completed"
+                          ? "Completed"
+                          : "Cancelled"}
+                        </span> 
                      <Link
                      to={`/sales/${sale.id}`}
                      className="font-medium text-slate-900 hover:text-blue-600 hover:underline"
-                     >
+                     >                    
                       {sale.invoiceNumber}
                      </Link>
-                        <p className="mt-1 text-sm text-slate-500">
+                      </div>
+                        <p className="mt-1 ml-1 text-sm text-slate-500">
                         {new Date(sale.createdAt).toLocaleString("en-GB", {
                         day: "2-digit",
                         month: "short",
@@ -184,7 +199,7 @@ const dashboardStats: DashboardStat[] = [
                       </div>
                        <p className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900">
                         {sale.totalAmount.toFixed(2)} €
-                      </p>
+                       </p>
                     </div>
                   )))}
                 </div>

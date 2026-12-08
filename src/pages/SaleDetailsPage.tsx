@@ -1,11 +1,17 @@
 import type { Sale } from "../types/sale";
 import { Link, useParams } from "react-router";
 
+
+
+
 type SalesPageProps={
   sales:Sale[];
+  onCancelSale:(
+    saleId:string
+  )=>void
+  
 }
-
-export default function SaleDetailsPage({sales
+export default function SaleDetailsPage({sales,onCancelSale
 
 }:SalesPageProps) {
 
@@ -13,10 +19,29 @@ export default function SaleDetailsPage({sales
     saleId:string;
   }>();
 
-
-
   const selectedSale=sales.find((sale)=>sale.id===saleId);
-  
+ 
+
+if (!selectedSale) {
+  return (
+    <p>
+      The sale does not exist or may have been deleted.
+    </p>
+  );
+}
+
+const selectedSaleId = selectedSale.id;
+
+function handleCancelSale() {
+  const shouldCancel = window.confirm(
+    "Are you sure you want to cancel this sale?"
+  );
+
+  if (shouldCancel) {
+    onCancelSale(selectedSaleId);
+  }
+}
+
 
   return (
   !selectedSale?
@@ -56,6 +81,19 @@ export default function SaleDetailsPage({sales
     <div>
     <p className="text-slate-500 font-medium text-sm">Number of items</p>
     <p className="text-slate-900 font-semibold mt-1">{selectedSale.items.length}</p>
+    </div>
+    <div>
+    <p className="text-slate-500 font-medium text-sm">Status</p>
+   {selectedSale.status==="completed"?
+    <div className="mt-1 gap-2 flex items-center">
+    <p className="text-green-500 font-medium">Completed</p>
+    <button type="button" className="text-red-500 font-medium hover:underline" onClick={handleCancelSale}>
+    Cancel Sale
+    </button>
+    </div>
+    :
+    <p className="text-red-500">Cancelled</p>
+    }
     </div>  
     </div>
     <div className="mt-6">
@@ -73,6 +111,7 @@ export default function SaleDetailsPage({sales
      </thead>
      <tbody className="divide-y divide-slate-200">
     {selectedSale.items.length===0?
+
       (
         <tr>
         <td colSpan={5} className="px-4 py-6 text-center text-slate-500">No items recorded for this sale.</td>
@@ -80,6 +119,8 @@ export default function SaleDetailsPage({sales
       )
       :(selectedSale.items.map((item)=>{
       const subTotal=item.quantity*item.unitPrice;
+    
+      
       return (
      <tr key={item.id} className="hover:bg-slate-50 transition-colors">
       <td className="px-4 py-3">{item.productName}</td>
@@ -96,5 +137,5 @@ export default function SaleDetailsPage({sales
     </div>
   </section>
   )
-  )
+)
 }

@@ -1,3 +1,7 @@
+export type SaleStatus=
+|"completed"
+|"cancelled"
+
 export type SaleItem = {
   id: string;
   productId: string;
@@ -13,9 +17,12 @@ export type Sale = {
   items: SaleItem[];
   totalAmount: number;
   createdAt: string;
+  status:SaleStatus;
 };
+
+
 
 export type NewSale=Omit<
   Sale,
-  "id"|"invoiceNumber"|"createdAt"
+  "id"|"invoiceNumber"|"createdAt"|"status"
 >;
