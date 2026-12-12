@@ -14,10 +14,6 @@ const navigationItems = [
     label: "Products",
   },
   {
-    to: "/stock",
-    label: "Stock",
-  },
-  {
     to: "/sales/new",
     label: "New sale",
   },

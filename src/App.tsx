@@ -13,11 +13,11 @@ import NewSalePage from "./pages/NewSalePage";
 import ProductFormPage from "./pages/ProductFormPage";
 import SaleDetailsPage from "./pages/SaleDetailsPage";
 import SalesPage from "./pages/SalesPage";
-import StockPage from "./pages/StockPage";
 import { mockProducts } from "./data/mockProducts";
 import type { Product,NewProduct,ProductUpdates } from "./types/product";
 import { mockSales } from "./data/mockSales";
 import type {NewSale, Sale } from "./types/sale";
+import AdjustStockPage from "./pages/AdjustStockPage";
 
 
 function App() {
@@ -108,7 +108,6 @@ function cancelSale(
 ){
 
     const selectedSale=sales.find((sale)=>sale.id===saleId);
-    console.log(selectedSale);
 
     if(!selectedSale||selectedSale.status==="cancelled"){
       return;
@@ -135,6 +134,14 @@ function cancelSale(
       sale.id===saleId?{...sale,status:"cancelled"}:sale
     ))
 
+}
+
+function adjustProductStock(
+  productId: string,
+  newStock: number
+) {
+  setProducts((previousProducts)=>previousProducts.map((product)=>product.id===productId?{...product,stock:newStock}:product
+  ))
 }
 
 
@@ -191,8 +198,8 @@ function cancelSale(
         />
 
         <Route
-          path="stock"
-          element={<StockPage />}
+          path="/products/:productId/adjust-stock"
+          element={<AdjustStockPage products={products} onAdjustStock={adjustProductStock} />}
         />
 
         <Route

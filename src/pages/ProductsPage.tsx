@@ -317,11 +317,17 @@ function ProductsPage({
                             )}
                             <p className="mt-2 text-xs text-slate-500">
                             {product.stock} units · Minimum:{" "}
-                           {product.minimumStock}
+                            {product.minimumStock}
                            </p>
                         </td>
                          <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
+                            <Link
+                            to={`/products/${product.id}/adjust-stock`}
+                            className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
+                            >
+                            Adjust
+                            </Link>
                             <Link
                             to={`/products/${product.id}/edit`}
                             className="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
@@ -334,7 +340,7 @@ function ProductsPage({
                             >
                                 Delete
                             </button>
-                        </div>
+                            </div>
                         </td>
                     </tr>
                         )}
