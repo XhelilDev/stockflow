@@ -17,6 +17,7 @@ import { mockProducts } from "./data/mockProducts";
 import type { Product,NewProduct,ProductUpdates } from "./types/product";
 import { mockSales } from "./data/mockSales";
 import type {NewSale, Sale } from "./types/sale";
+import type { StockAdjustment,NewStockAdjustment } from "./types/stockAdjustment";
 import AdjustStockPage from "./pages/AdjustStockPage";
 
 
@@ -24,6 +25,7 @@ function App() {
 
   const [products,setProducts]=useState<Product[]>(mockProducts);
   const [sales,setSales]=useState<Sale[]>(mockSales);
+  const [stockAdjustments,setStockAdjustments]=useState<StockAdjustment[]>([]);
   
   
   function addProduct(
@@ -137,11 +139,28 @@ function cancelSale(
 }
 
 function adjustProductStock(
-  productId: string,
-  newStock: number
+  newStockAdjustment: NewStockAdjustment
 ) {
-  setProducts((previousProducts)=>previousProducts.map((product)=>product.id===productId?{...product,stock:newStock}:product
+  setProducts((previousProducts)=>
+    previousProducts.map((product)=>
+      product.id===newStockAdjustment.productId
+  ?{
+    ...product,stock:newStockAdjustment.adjustmentType==="add"
+    ?product.stock+newStockAdjustment.quantity
+    :product.stock - newStockAdjustment.quantity
+  }
+  :product
   ))
+  const stockAdjustment:StockAdjustment={
+    ...newStockAdjustment,
+    id: crypto.randomUUID(),
+     createdAt:
+      new Date().toISOString(),
+  }
+  setStockAdjustments((previousStockAdjustments)=>[
+    stockAdjustment,
+    ...previousStockAdjustments
+  ])
 }
 
 
@@ -199,7 +218,7 @@ function adjustProductStock(
 
         <Route
           path="/products/:productId/adjust-stock"
-          element={<AdjustStockPage products={products} onAdjustStock={adjustProductStock} />}
+          element={<AdjustStockPage products={products} stockAdjustments={stockAdjustments} onAdjustStock={adjustProductStock} />}
         />
 
         <Route

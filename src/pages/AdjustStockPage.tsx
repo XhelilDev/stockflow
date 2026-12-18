@@ -3,21 +3,18 @@ import { useState
  import type { SubmitEvent } from "react";
 import type { Product } from "../types/product";
 import { useParams,useNavigate,Link } from "react-router";
+import type {AdjustmentType,NewStockAdjustment,StockAdjustment} from "../types/stockAdjustment";
 
 type AdjustStockPageProps={
     products:Product[];
+     stockAdjustments: StockAdjustment[];
     onAdjustStock: (
-    productId: string,
-    newStock: number
+     newStockAdjustment: NewStockAdjustment
     ) => void;
 };
 
-type AdjustmentType=
-  | "add"
-  | "remove";
-
 export default function AdjustStockPage({
-  products,onAdjustStock
+  products,onAdjustStock,stockAdjustments
 }:AdjustStockPageProps) {
 
   const [quantity,setQuantity]=useState("");
@@ -31,9 +28,19 @@ export default function AdjustStockPage({
 
     const  productToAdjust=products.find((product)=>product.id===productId);
 
+    
     if (! productToAdjust){
       return <p>Product not found!</p>
     }
+
+        const productStockAdjustments =
+        stockAdjustments.filter(
+          (adjustment) =>
+            adjustment.productId ===
+            productToAdjust.id
+        );
+
+    console.log(productStockAdjustments);
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>){
       event.preventDefault();
@@ -58,19 +65,14 @@ export default function AdjustStockPage({
       return;
     }
 
-    const newStock=adjustmentType==="add"
-    ?productToAdjust.stock+numericQuantity
-    :productToAdjust.stock-numericQuantity;
-
-    onAdjustStock(productToAdjust.id,newStock)
-
-    console.log({
-      productId: productToAdjust.id,
-      adjustmentType,
-      quantity: numericQuantity,
-      newStock,
-      reason: reason.trim(),
-    });
+      const newStockAdjustment:
+      NewStockAdjustment = {
+        productId: productToAdjust.id,
+        adjustmentType,
+        quantity: numericQuantity,
+        reason: reason.trim(),
+      };
+      onAdjustStock(newStockAdjustment);
       navigate("/products");
     }
 
@@ -166,6 +168,87 @@ export default function AdjustStockPage({
             </button>
         </div>
       </form>
+      <h2 className="text-xl mt-4 font-semibold text-slate-900">Adjustment history</h2>
+      <div className="mt-4 overflow-hidden
+        rounded-xl border border-slate-200
+      bg-white shadow-sm">
+      <div className="overflow-x-auto">
+         <table className="min-w-full">
+          <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
+            <tr className="font-semibold text-sm">
+              <th scope="col" className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-left">
+                Type
+              </th>
+              <th scope="col" className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-right">
+                Quantity
+              </th>
+              <th scope="col" className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-left">
+                Reason
+              </th>
+              <th scope="col" className="text-xs font-semibold uppercase tracking-wide px-4 py-3 text-right">
+                Date
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200">
+            {productStockAdjustments.length===0?
+            (
+              <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">No stock adjustments recorded for this
+              product.</td></tr>
+             ):
+              productStockAdjustments.map((productStockAdjustment)=>
+                <tr className="hover:bg-slate-50 transition-colors" key={productStockAdjustment.id}>
+                  <td className="px-4 py-3 text-left">
+                    <span
+                      className={`inline-flex rounded-full
+                        px-2.5 py-1 text-xs font-medium
+                        ${
+                          productStockAdjustment.adjustmentType ===
+                          "add"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700"
+                        }`}
+                     >
+                      {productStockAdjustment.adjustmentType ===
+                         "add"
+                        ? "Add"
+                        : "Remove"}
+                    </span>
+                  </td>
+                    <td
+                    className={`px-4 py-3 text-right
+                      font-semibold tabular-nums
+                      ${
+                        productStockAdjustment.adjustmentType ===
+                        "add"
+                          ? "text-green-700"
+                          : "text-red-700"
+                      }`}
+                  >
+                    {productStockAdjustment.adjustmentType ===
+                    "add"
+                      ? `+${productStockAdjustment.quantity}`
+                      : `-${productStockAdjustment.quantity}`}
+                  </td>
+                  <td className="px-4 py-3 text-left">
+                  {productStockAdjustment.reason}
+                  </td>
+                  <td className="px-4 py-3 text-right whitespace-nowrap">{new Date(
+                    productStockAdjustment.createdAt
+                  ).toLocaleString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}</td>
+                </tr>
+              )
+             }
+          </tbody>
+         </table>
+      </div>
+      </div>
     </section>
    
   )
